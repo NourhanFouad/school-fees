@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Today</h1>
+  <p>{{ today }} &middot; what has come in and what is late</p>
+</div>
+
+<section class="kpis">
+  <div class="kpi"><span class="label">Students</span><span class="value">{{ summary.students }}</span></div>
+  <div class="kpi"><span class="label">Billed</span><span class="value">EGP {{ "%.2f"|format(summary.billed_cents / 100) }}</span></div>
+  <div class="kpi"><span class="label">Collected</span><span class="value">EGP {{ "%.2f"|format(summary.collected_cents / 100) }}</span></div>
+  <div class="kpi"><span class="label">Outstanding</span><span class="value">EGP {{ "%.2f"|format(summary.outstanding_cents / 100) }}</span></div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Late</h2>
+    <a class="muted" href="{{ url_for('overdue') }}">{{ summary.overdue_students }} families &middot; EGP {{ "%.2f"|format(summary.overdue_cents / 100) }}</a>
+  </div>
+  {% if overdue %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Class</th><th>Guardian</th><th class="right">Late by</th><th></th></tr></thead>
+      <tbody>
+        {% for row in overdue[:5] %}
+        <tr>
+          <td><a href="{{ url_for('student', student_id=row.student.id) }}">{{ row.student.name }}</a></td>
+          <td>{{ row.student.class_name }}</td>
+          <td class="mono">{{ row.student.guardian_phone }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.overdue / 100) }}</td>
+          <td class="right"><a href="{{ url_for('student', student_id=row.student.id) }}">Take payment</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Nothing is late.</p>
+  {% endif %}
+</section>
+
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><h2>Still owing</h2><a class="muted" href="{{ url_for('students', status='due') }}">All students</a></div>
+    {% if recent %}
+    <ul class="feed">
+      {% for row in recent %}
+      <li>
+        <span class="who">{{ row.student.name }}</span>
+        <span class="muted">{{ row.student.class_name }}</span>
+        <span class="mono right">EGP {{ "%.2f"|format(row.balance / 100) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Every fee is paid.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Payments today</h2><span class="muted">{{ payments|length }}</span></div>
+    {% if payments %}
+    <ul class="feed">
+      {% for row in payments %}
+      <li>
+        <span class="who">{{ row.name }}</span>
+        <span class="mono right">EGP {{ "%.2f"|format(row.amount_cents / 100) }}</span>
+        <a href="{{ url_for('receipt', payment_id=row.id) }}">Receipt</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No payments recorded today.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Overdue</h1>
+  <p>{{ today }} &middot; {{ summary.overdue_students }} families owe EGP {{ "%.2f"|format(summary.overdue_cents / 100) }} past the due date</p>
+</div>
+
+<section class="card">
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Class</th><th>Guardian</th><th class="right">Late by</th><th class="right">Balance</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><a href="{{ url_for('student', student_id=row.student.id) }}">{{ row.student.name }}</a></td>
+          <td>{{ row.student.class_name }}</td>
+          <td class="mono">{{ row.student.guardian_phone }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.overdue / 100) }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.balance / 100) }}</td>
+          <td class="right"><a href="{{ url_for('student', student_id=row.student.id) }}">Take payment</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Nothing is overdue.</p>
+  {% endif %}
+</section>
+{% endblock %}

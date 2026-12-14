@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}School fees{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('dashboard') }}">School fees</a>
+      <nav class="nav">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Today</a>
+        <a href="{{ url_for('students') }}" class="{{ 'active' if request.endpoint in ('students', 'student', 'new_student') }}">Students</a>
+        <a href="{{ url_for('overdue') }}" class="{{ 'active' if request.endpoint == 'overdue' }}">Overdue</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }} no-print">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer no-print">
+    Demonstration build: sample families, no messages sent, no accounting export.
+  </footer>
+</body>
+</html>

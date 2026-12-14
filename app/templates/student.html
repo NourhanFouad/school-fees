@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ student.name }}</h1>
+  <p>
+    {{ student.class_name }}
+    <span class="mono">{{ student.guardian_phone }}</span>
+    {% if status == 'paid' %}<span class="badge ok">paid</span>
+    {% elif status == 'overdue' %}<span class="badge danger">late</span>
+    {% elif status == 'part' %}<span class="badge warn">part paid</span>
+    {% else %}<span class="badge neutral">owing</span>{% endif %}
+  </p>
+</div>
+
+<section class="kpis">
+  <div class="kpi"><span class="label">Billed</span><span class="value">EGP {{ "%.2f"|format(billed / 100) }}</span></div>
+  <div class="kpi"><span class="label">Paid</span><span class="value">EGP {{ "%.2f"|format(paid / 100) }}</span></div>
+  <div class="kpi"><span class="label">Balance</span><span class="value">EGP {{ "%.2f"|format(balance / 100) }}</span></div>
+  <div class="kpi"><span class="label">Late</span><span class="value">EGP {{ "%.2f"|format(overdue / 100) }}</span></div>
+</section>
+
+<div class="cols">
+  <section class="card">
+    <div class="card-head"><h2>Installments</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Installment</th><th>Due</th><th class="right">Amount</th><th class="right">Covered</th><th>State</th></tr></thead>
+        <tbody>
+          {% for row in charges %}
+          <tr>
+            <td>{{ row.charge.label }}</td>
+            <td class="mono">{{ row.charge.due_on }}</td>
+            <td class="right mono">EGP {{ "%.2f"|format(row.charge.amount_cents / 100) }}</td>
+            <td class="right mono">EGP {{ "%.2f"|format(row.covered / 100) }}</td>
+            <td>
+              {% if row.left == 0 %}<span class="badge ok">paid</span>
+              {% elif row.charge.due_on < today.isoformat() %}<span class="badge danger">late</span>
+              {% elif row.covered > 0 %}<span class="badge warn">part paid</span>
+              {% else %}<span class="badge neutral">due {{ row.charge.due_on }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Payments are applied to the oldest installment first.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Take a payment</h2></div>
+    {% if balance > 0 %}
+    <form method="post" action="{{ url_for('add_payment', student_id=student.id) }}" class="stack">
+      <label>Amount (EGP)
+        <input name="amount" inputmode="decimal" placeholder="{{ '%.2f'|format(balance / 100) }}" required>
+      </label>
+      <label>How it came in
+        <select name="method">
+          <option value="cash">Cash</option>
+          <option value="bank">Bank transfer</option>
+        </select>
+      </label>
+      <label>Note <input name="note" placeholder="Term 1"></label>
+      <button type="submit">Record payment</button>
+    </form>
+    {% else %}
+    <p class="empty">This fee is fully paid.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Payments</h2><span class="muted">{{ payments|length }}</span></div>
+  {% if payments %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>How</th><th>Note</th><th class="right">Amount</th><th></th></tr></thead>
+      <tbody>
+        {% for row in payments %}
+        <tr>
+          <td class="mono">{{ row.paid_on }}</td>
+          <td>{{ row.method }}</td>
+          <td>{{ row.note or '-' }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.amount_cents / 100) }}</td>
+          <td class="right"><a href="{{ url_for('receipt', payment_id=row.id) }}">Receipt</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No payments yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

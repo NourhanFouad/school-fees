@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Add student</h1>
+  <p>The year's fee is split into equal installments, the last one taking the rounding.</p>
+</div>
+
+<section class="card narrow">
+  <form method="post" class="stack">
+    <label>Student name <input name="name" value="{{ request.form.get('name', '') }}" required></label>
+    <label>Class <input name="class_name" value="{{ request.form.get('class_name', '') }}" placeholder="Grade 3A" required></label>
+    <label>Guardian phone <input name="guardian_phone" value="{{ request.form.get('guardian_phone', '') }}"></label>
+    <label>Year's fee (EGP) <input name="fee" inputmode="decimal" value="{{ request.form.get('fee', '') }}" placeholder="18000" required></label>
+    <label>Installments <input name="installments" inputmode="numeric" value="{{ request.form.get('installments', '3') }}"></label>
+    <label>First installment due <input type="date" name="first_due" value="{{ request.form.get('first_due') or default_due }}"></label>
+    <div class="actions">
+      <button type="submit">Add student</button>
+      <a class="btn ghost" href="{{ url_for('students') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

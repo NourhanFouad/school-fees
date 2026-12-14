@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Students</h1>
+  <p>{{ counts.all }} students &middot; {{ counts.paid }} paid up &middot; {{ counts.overdue }} late &middot; {{ counts.due }} on time so far</p>
+</div>
+
+<div class="filters">
+  {% for key, label in [('all', 'Everyone'), ('overdue', 'Late'), ('due', 'Owing'), ('paid', 'Paid')] %}
+  <a class="chip {{ 'on' if wanted == key }}" href="{{ url_for('students', status=key) }}">{{ label }} ({{ counts[key] }})</a>
+  {% endfor %}
+  <a class="btn" href="{{ url_for('new_student') }}">Add student</a>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Class</th><th class="right">Billed</th><th class="right">Paid</th><th class="right">Balance</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><a href="{{ url_for('student', student_id=row.student.id) }}">{{ row.student.name }}</a></td>
+          <td>{{ row.student.class_name }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.billed / 100) }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.paid / 100) }}</td>
+          <td class="right mono">EGP {{ "%.2f"|format(row.balance / 100) }}</td>
+          <td>
+            {% if row.status == 'paid' %}<span class="badge ok">paid</span>
+            {% elif row.status == 'overdue' %}<span class="badge danger">late</span>
+            {% elif row.status == 'part' %}<span class="badge warn">part paid</span>
+            {% else %}<span class="badge neutral">owing</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

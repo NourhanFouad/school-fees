@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ payment.id }}{% endblock %}
+{% block content %}
+<div class="receipt-actions no-print">
+  <a class="btn ghost" href="{{ url_for('student', student_id=student.id) }}">Back to the student</a>
+  <button type="button" onclick="window.print()">Print receipt</button>
+</div>
+
+<section class="receipt">
+  <h1>{{ school }}</h1>
+  <p class="receipt-meta">Fee receipt {{ payment.id }}<br>{{ payment.at.replace('T', ' ') }}</p>
+  <table>
+    <tbody>
+      <tr><td>Student</td><td class="right">{{ student.name }}</td></tr>
+      <tr><td>Class</td><td class="right">{{ student.class_name }}</td></tr>
+      <tr><td>Paid by</td><td class="right">{{ payment.method }}</td></tr>
+      {% if payment.note %}<tr><td>Note</td><td class="right">{{ payment.note }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+  <table class="receipt-totals">
+    <tbody>
+      <tr><td>Amount received</td><td class="right">EGP {{ "%.2f"|format(payment.amount_cents / 100) }}</td></tr>
+    </tbody>
+  </table>
+  <p class="receipt-thanks">Thank you.</p>
+  <p class="receipt-note">Demonstration receipt: not a tax invoice and not valid for any official purpose.</p>
+</section>
+{% endblock %}
